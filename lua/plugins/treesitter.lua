@@ -21,6 +21,13 @@ return {
 				{ max_jobs = 2 }
 			)
 
+			vim.api.nvim_create_user_command("TSInstallAll", function()
+				require("nvim-treesitter").install("all", {
+					max_jobs = 4,
+					summary = true,
+				})
+			end, {})
+
 			-- Tree-sitter highlighting
 			vim.api.nvim_create_autocmd("FileType", {
 				pattern = ensure_installed,
@@ -40,7 +47,6 @@ return {
 			})
 		end,
 	},
-
 	{
 		"nvim-treesitter/nvim-treesitter-textobjects",
 		branch = "main",
@@ -69,7 +75,6 @@ return {
 			end
 		end,
 	},
-
 	{
 		"nvim-treesitter/nvim-treesitter-context",
 
