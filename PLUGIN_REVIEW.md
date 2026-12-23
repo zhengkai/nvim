@@ -21,9 +21,17 @@
 
 ### SSH 剪贴板
 
-[nvim-osc52 作者已说明插件过时](https://github.com/ojroques/nvim-osc52)。原配置只执行 setup，复制回调已被注释。本次保留 `init.lua` 的 `unnamedplus`，没有强制接管 SSH 会话。0.12.7 的本地 `autoload/provider/clipboard.vim` 在 `clipboard` 非空时跳过自动选择 OSC 52。
+[WezTerm 支持 OSC 52 写入，忽略读取请求](https://wezterm.org/escape-sequences.html)。直接 SSH 连接时通常无需修改 WezTerm。远端加载这份配置后，[clipboard.lua](lua/plugins/clipboard.lua) 会在 `SSH_TTY`、`SSH_CONNECTION` 或 `SSH_CLIENT` 任一非空时启用 [Neovim 内置 OSC 52](https://neovim.io/doc/user/provider/#clipboard-osc52) 复制。所有符合条件的 SSH 会话都生效，无须转发 WezTerm 专用环境变量。
 
-在确认终端支持且确实需要远程复制时，可先用 `nvim --cmd "let g:clipboard='osc52'"` 测试。终端可能只允许写剪贴板，拒绝读取。此时可用终端自身的粘贴快捷键。详见 [Neovim 剪贴板帮助](https://neovim.io/doc/user/provider/#clipboard-osc52)。
+- 普通 `y`、`yy`、`yiw` 和选区复制写入本机系统剪贴板。整行保留末尾换行。`d`、`c` 和显式指定寄存器的操作不会触发这条自动复制规则。需要只在远端暂存时可用 `"ayy`。
+- SSH 下移除 `unnamedplus` 并关闭 Yanky 的系统剪贴板焦点同步。`p`、`P` 和历史轮换使用远端寄存器。要把本机剪贴板内容粘进远端，使用 WezTerm 默认的 [Ctrl+Shift+V](https://wezterm.org/config/default-keys.html)。本地会话保持原样。
+- 验证时在远端 Neovim 中复制一行独特的文字，切回本机文本编辑器粘贴。如未收到，可在远端执行 `:autocmd SshYank` 确认规则已加载。若使用 tmux 或 screen，先在普通 SSH 会话里测试，排除中间层拦截。
+
+#### tmux 转发
+
+用户已确认启用 `set-clipboard on` 后，远端 `yy` 能复制到本机 WezTerm。临时调试输出已移除。[tmux 的通用透传选项](https://github.com/tmux/tmux/wiki/FAQ#what-is-the-passthrough-escape-sequence-and-how-do-i-use-it) 自 3.3 起提供，专用于程序以 `tmux;` 包装的控制序列。这里使用普通 OSC 52，旧版可省略该选项。
+
+本机 tmux 3.4 已具备 `Ms` 能力。在独立会话中实测，`set-clipboard off` 拦截了 Neovim 的复制，改为 `on` 后终端收到完整的中文和换行。要允许转发，在 tmux 内运行 `tmux set -s set-clipboard on`，并将 `~/.tmux.conf` 中的 `set -g set-clipboard off` 替换为 `set -s set-clipboard on`。无需开启 `allow-passthrough`。此设置允许同一 tmux 服务内的其他程序写入剪贴板，详见 [tmux 剪贴板说明](https://github.com/tmux/tmux/wiki/Clipboard)。
 
 ## 逐项检查
 

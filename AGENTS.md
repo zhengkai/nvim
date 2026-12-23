@@ -6,6 +6,8 @@
 
 本次保留现有插件版本、个人快捷键和系统安装的语言服务。插件逐项结论、可选迁移、验证范围及本机备份位置见 [PLUGIN_REVIEW.md](PLUGIN_REVIEW.md)。未修改 `init.lua`、`lazy-lock.json` 和自定义 Vim 配色文件。
 
+用户另要求在 SSH 下用 `y` 把内容传回 NixOS 上的 WezTerm 0-unstable-2026-11-20。由 `lua/plugins/clipboard.lua` 检测 SSH 环境，通过 `TextYankPost` 和 Neovim 内置 OSC 52 单向写入。保留本地 `unnamedplus`、远端 Yanky 历史及普通粘贴。复测时用伪终端捕获并解码控制序列，分别覆盖本地和 SSH、字符和整行、中文、块选区、删除与粘贴。
+
 ## 配置入口
 
 - `init.lua` 决定载入顺序。`lua/config/lazy.lua` 引导 lazy.nvim、定义前导键并导入 `lua/plugins/`。补全、文件类型、状态栏与保存逻辑存在跨文件影响。

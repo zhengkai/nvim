@@ -1,5 +1,9 @@
 # 变更记录
 
+## 2026-12-23 · SSH 复制到 WezTerm
+
+[剪贴板配置](lua/plugins/clipboard.lua) 在 SSH 下通过 Neovim 内置 OSC 52 把普通复制操作发送到本机剪贴板，保留远端 `p`、`P` 与 Yanky 历史。本地继续使用 `unnamedplus`。用户已确认 tmux 启用 `set-clipboard on` 后复制成功，已移除临时调试输出。详见 [SSH 剪贴板](PLUGIN_REVIEW.md#ssh-剪贴板)。
+
 ## 2026-12-23 · Neovim 0.12.7 / lazy.nvim 11.17.5
 
 本次以 `37092c0` 为对照，调整了 23 个 Lua 文件，其中删除了只包含重复设置的 `lua/lsp/bash.lua`。另行修复了本机的 fzf 原生库和四个 Tree-sitter 解析器。**已有的 Neovim 进程需要重启，才能加载新的原生库。**
