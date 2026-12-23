@@ -9,9 +9,6 @@ end
 au("hosts", function()
 	vim.bo.tabstop = 20
 
-	-- 禁用自动完成
-	vim.keymap.set('i', '<TAB>', '<TAB>', { noremap = true, silent = true })
-
 	vim.bo.syntax = 'hosts'
 	vim.bo.filetype = "hosts"
 end)
@@ -20,13 +17,6 @@ end)
 au(".rtorrent.rc", function()
 	vim.bo.filetype = "rtorrent"
 end)
-
--- treesitter
-vim.api.nvim_create_autocmd("FileType", {
-	callback = function(args)
-		pcall(vim.treesitter.start, args.buf)
-	end,
-})
 
 -- crontab
 vim.api.nvim_create_autocmd("FileType", {
