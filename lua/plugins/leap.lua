@@ -1,5 +1,6 @@
 return {
-	"https://codeberg.org/andyg/leap.nvim",
+	-- "https://codeberg.org/andyg/leap.nvim",
+	"https://git.disroot.org/andyg/leap.nvim",
 	keys = {
 		{
 			"<leader>l",
