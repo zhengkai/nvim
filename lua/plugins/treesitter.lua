@@ -3,7 +3,11 @@ return {
 		"nvim-treesitter/nvim-treesitter",
 		branch = "main",
 		lazy = false,
-		build = ":TSUpdate",
+		build = function()
+			-- 让无界面的 Lazy restore 等待解析器编译结束。
+			local ok = require("nvim-treesitter").update(nil, { max_jobs = 2 }):wait(300000)
+			assert(ok, "Tree-sitter update failed. Check :messages and :checkhealth nvim-treesitter")
+		end,
 
 		config = function()
 			local ensure_installed = {
@@ -28,21 +32,28 @@ return {
 				})
 			end, {})
 
-			-- Tree-sitter highlighting
+			-- 文件类型和解析器名称并不总是相同，例如 sh → bash。
+			vim.treesitter.language.register("sql", "mysql")
 			vim.api.nvim_create_autocmd("FileType", {
-				pattern = ensure_installed,
-				callback = function(args)
-					vim.treesitter.start(args.buf)
-				end,
-			})
-
-			-- Tree-sitter folding
-			vim.api.nvim_create_autocmd("FileType", {
-				pattern = ensure_installed,
-				callback = function()
-					vim.wo.foldmethod = "expr"
-					vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-					vim.wo.foldenable = false
+				group = vim.api.nvim_create_augroup("UserTreesitter", { clear = true }),
+				callback = function(ev)
+					local lang = vim.treesitter.language.get_lang(ev.match)
+					if not lang or not vim.treesitter.get_parser(ev.buf, lang) then
+						return -- 异步安装尚未完成时保留原有语法高亮
+					end
+					if not vim.b[ev.buf].ts_highlight then
+						local ok, err = pcall(vim.treesitter.start, ev.buf, lang)
+						if not ok then
+							vim.notify_once(("Tree-sitter %s 高亮失败，可尝试 :TSUpdate %s\n%s")
+								:format(lang, lang, tostring(err):match("[^\n]+")), vim.log.levels.WARN)
+							return
+						end
+					end
+					if vim.list_contains(ensure_installed, lang) and vim.api.nvim_get_current_buf() == ev.buf then
+						vim.wo.foldmethod = "expr"
+						vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+						vim.wo.foldenable = false
+					end
 				end,
 			})
 		end,
@@ -55,12 +66,7 @@ return {
 		},
 
 		config = function()
-			require("nvim-treesitter-textobjects").setup {
-				select = {
-					lookahead = true,
-
-				},
-			}
+			require("nvim-treesitter-textobjects").setup({ select = { lookahead = true } })
 
 			local select = require("nvim-treesitter-textobjects.select").select_textobject
 			for lhs, capture in pairs({
@@ -77,11 +83,6 @@ return {
 	},
 	{
 		"nvim-treesitter/nvim-treesitter-context",
-
-		config = function()
-			require("treesitter-context").setup({
-				line_numbers = true,
-			})
-		end,
+		opts = { line_numbers = true },
 	},
 }

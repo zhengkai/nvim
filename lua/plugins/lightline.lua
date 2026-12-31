@@ -1,12 +1,8 @@
 return {
 	"itchyny/lightline.vim",
-	config = function()
+	init = function()
 		vim.g.lightline = {
 			colorscheme = "zhengkai",
-			component_function = {
-				filesize = "FileSize",
-				gitbranch = "FugitiveHead",
-			},
 			inactive = {
 				left = { { "readonly" }, { "modified" }, { "filename" }, { "gitbranch" } },
 				right = {},
@@ -15,9 +11,10 @@ return {
 				left = { { "absolutepath" } },
 				right = {},
 			},
-			-- separator = { left = "", right = "" },
 			subseparator = { left = "│", right = "│" },
 			component = {
+				filesize = "%{v:lua.LightlineFileSize()}",
+				gitbranch = "%{get(b:, 'gitsigns_head', '')}",
 				fileformat = " %{&ff}",
 				fileencoding = " %{&fenc} ",
 			},
@@ -38,9 +35,16 @@ return {
 			},
 		}
 
-		function FileSize()
-			local bytes = vim.fn.getfsize(vim.fn.expand("%:p"))
-			return string.gsub(tostring(bytes), "(%d)(%d%d%d)$", "%1,%2")
+		function _G.LightlineFileSize()
+			if vim.bo.buftype ~= "" then
+				return ""
+			end
+			local bytes = vim.fn.getfsize(vim.api.nvim_buf_get_name(0))
+			if bytes < 0 then
+				return ""
+			end
+			local grouped = tostring(bytes):reverse():gsub("(%d%d%d)", "%1,"):reverse()
+			return (grouped:gsub("^,", ""))
 		end
 	end,
 }

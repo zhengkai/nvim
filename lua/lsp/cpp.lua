@@ -1,5 +1,3 @@
-local common = require("lsp.common")
-
 vim.lsp.config("clangd", {
 	cmd = {
 		"clangd",
@@ -10,14 +8,4 @@ vim.lsp.config("clangd", {
 		"--completion-style=detailed",
 	},
 	filetypes = { "c", "cpp" },
-	on_attach = function(_, bufnr)
-		vim.api.nvim_create_autocmd("BufWritePre", {
-			buffer = bufnr,
-			callback = function()
-				vim.lsp.buf.format({ async = false }) -- 同步格式化
-			end,
-		})
-		common.keyMap("clangd", bufnr)
-	end,
-	capabilities = common.capabilities,
 })
